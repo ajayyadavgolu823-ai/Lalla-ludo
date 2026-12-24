@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lalla Ludo</title>
+<style>
+body {
+  margin:0;
+  font-family:Arial;
+  text-align:center;
+  background:#18212f;
+  color:white;
+}
+h1 {color:#ffd43b;margin:20px}
+.board {
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  gap:5px;
+  padding:12px;
+  max-width:430px;
+  margin:auto;
+}
+.cell {
+  aspect-ratio:1;
+  background:#34445a;
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  font-weight:bold;
+}
+.red {background:#e74c3c}
+.green {background:#27ae60}
+.yellow {background:#f1c40f;color:#222}
+.blue {background:#3498db}
+button {
+  padding:13px 20px;
+  margin:7px;
+  border:0;
+  border-radius:10px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#dice {font-size:30px;background:white;color:#222}
+#roll {background:#ffcc00}
+.tokens button {min-width:65px}
+#status {font-size:19px;color:#ffd43b}
+</style>
+</head>
+<body>
+
+<h1>🎲 LALLA LUDO 🎲</h1>
+<p id="status">Red Player की बारी</p>
+
+<div class="board" id="board"></div>
+
+<h2>Dice</h2>
+<button id="dice">🎲</button>
+<br>
+<button id="roll" onclick="rollDice()">ROLL DICE</button>
+
+<h2>अपने मोहरे चलाएं</h2>
+<div class="tokens" id="tokens"></div>
+
+<script>
+const players = [
+ {name:"Red",color:"red",pos:[-1,-1,-1,-1],start:0},
+ {name:"Green",color:"green",pos:[-1,-1,-1,-1],start:10},
+ {name:"Yellow",color:"yellow",pos:[-1,-1,-1,-1],start:20},
+ {name:"Blue",color:"blue",pos:[-1,-1,-1,-1],start:30}
+];
+
+let turn=0;
+let dice=0;
+let rolled=false;
+
+const board=document.getElementById("board");
+
+function draw(){
+ board.innerHTML="";
+ for(let i=0;i<40;i++){
+  let cell=document.createElement("div");
+  cell.className="cell";
+  cell.id="c"+i;
+  cell.innerText=i+1;
+  board.appendChild(cell);
+ }
+ players.forEach((p,pi)=>{
+  p.pos.forEach((v,ti)=>{
+   if(v>=0 && v<40){
+    let c=document.getElementById("c"+
+      ((p.start+v)%40));
+    c.innerText=c.innerText+" "+["🔴","🟢","🟡","🔵"][pi];
+   }
+  });
+ });
+ showTokens();
+}
+
+function showTokens(){
+ document.getElementById("tokens").innerHTML="";
+ let p=players[turn];
+ p.pos.forEach((v,i)=>{
+  let b=document.createElement("button");
+  b.innerText="Mochा "+(i+1);
+  b.style.background=p.color;
+  b.onclick=()=>moveToken(i);
+  document.getElementById("tokens").appendChild(b);
+ });
+}
+
+function rollDice(){
+ if(rolled)return;
+ dice=Math.floor(Math.random()*6)+1;
+ document.getElementById("dice").innerText=
+ ["⚀","⚁","⚂","⚃","⚄","⚅"][dice-1];
+ rolled=true;
+ document.getElementById("roll").disabled=true;
+ document.getElementById("status").innerText=
+ players[turn].name+" Player: "+dice+
+ " आया! अपना मोहरा चुनें";
+}
+
+function moveToken(i){
+ if(!rolled)return;
+ let p=players[turn];
+ let v=p.pos[i];
+
+ if(v===-1){
+  if(dice!==6)return alert("मोहरा निकालने के लिए 6 चाहिए!");
+  p.pos[i]=0;
+ }else{
+  if(v+dice>40)return alert("घर पहुंचने के लिए सही नंबर चाहिए!");
+  p.pos[i]=v+dice;
+ }
+
+ if(p.pos[i]===40){
+  alert(p.name+" का एक मोहरा घर पहुंच गया! 🏆");
+ }
+
+ let won=p.pos.every(x=>x===40);
+ if(won){
+  alert("🏆 "+p.name+" PLAYER WINNER!");
+  location.reload();
+  return;
+ }
+
+ if(dice!==6)turn=(turn+1)%4;
+ rolled=false;
+ document.getElementById("roll").disabled=false;
+ document.getElementById("status").innerText=
+ players[turn].name+" Player की बारी";
+ draw();
+}
+
+draw();
+</script>
+</body>
+</html>
